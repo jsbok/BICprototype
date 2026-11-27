@@ -5,6 +5,7 @@
 #pragma link off all classes;
 #pragma link off all functions;
 
+#pragma link C++ class std::vector<float>+;
 #pragma link C++ class koBICInterface::threeVector+;
 #pragma link C++ struct koBICInterface::koBICSiPMData+;
 #pragma link C++ struct koBICInterface::koBICTowerData+;

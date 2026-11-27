@@ -30,8 +30,6 @@ public:
   void SetSiPMnum(G4int n) { fSiPMnum = n; }
   G4int GetSiPMnum() const { return fSiPMnum; }
 
-  void SetSiPMpos(G4ThreeVector pos) { fSiPMpos = pos; }
-  G4ThreeVector GetSiPMpos() const { return fSiPMpos; }
 
   void SetModuleNum(G4int MuduleNum) { fMuduleNum = MuduleNum; }
   G4int GetModuleNum() const { return fMuduleNum; }
@@ -48,25 +46,45 @@ public:
   // void SetTowerH(G4float towerH) { fTowerH = towerH; }
   // G4float GetTowerH() const { return fTowerH; }
 
-  void SetSiPMXY(koBICInterface::hitXY xy) { fSiPMXY = xy; }
-  koBICInterface::hitXY GetSiPMXY() const { return fSiPMXY; }
-
   void CountWavlenSpectrum(koBICInterface::hitRange range);
   koBICInterface::koBICWavlenSpectrum GetWavlenSpectrum() const { return fWavlenSpectrum; }
 
   void CountTimeStruct(koBICInterface::hitRange range);
   koBICInterface::koBICTimeStruct GetTimeStruct() const { return fTimeStruct; }
 
+  void SetLGCopyNo(G4int copyNo) { fLGCopyNo = copyNo; }
+  G4int GetLGCopyNo() const { return fLGCopyNo; }
+
+  void AddLGEnterXZ(G4float x, G4float z) { 
+  fLGEnterX.push_back(x);
+  fLGEnterZ.push_back(z);
+  }
+  void AddSiPMEnterXZ(G4float x, G4float z) {
+  fSiPMEnterX.push_back(x);
+  fSiPMEnterZ.push_back(z);
+  }
+
+  const std::vector<G4float>& GetLGEnterX() const { return fLGEnterX; } 
+  const std::vector<G4float>& GetLGEnterZ() const { return fLGEnterZ; }
+  const std::vector<G4float>& GetSiPMEnterX() const { return fSiPMEnterX; }
+  const std::vector<G4float>& GetSiPMEnterZ() const { return fSiPMEnterZ; }
+
 private:
   G4int fSiPMnum;
   G4int fPhotons;
-  G4ThreeVector fSiPMpos;
+
+  G4int fLGCopyNo;
+  std::vector<G4float> fLGEnterX;
+  std::vector<G4float> fLGEnterZ;
+  std::vector<G4float> fSiPMEnterX;
+  std::vector<G4float> fSiPMEnterZ;
+
   G4int fMuduleNum;
   G4int fisLeft;
   koBICInterface::hitXY fTowerXY;
   G4float fInnerR;
   G4float fTowerH;
-  koBICInterface::hitXY fSiPMXY;
+  koBICInterface::hitXY fSiPMXZ;
   koBICInterface::koBICWavlenSpectrum fWavlenSpectrum;
   koBICInterface::koBICTimeStruct fTimeStruct;
 

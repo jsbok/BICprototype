@@ -8,6 +8,7 @@
 #include "G4ProcessManager.hh"
 #include "G4ProcessVector.hh"
 #include "G4VSensitiveDetector.hh"
+#include "koBICPhotonInfo.hh"
 
 koBICSteppingAction::koBICSteppingAction(koBICEventAction* eventAction)
 : G4UserSteppingAction(), fEventAction(eventAction)
@@ -150,22 +151,42 @@ if(prePV &&
         }
     }
 
-static G4int detCount = 0;
+  static G4int detCount = 0;
 
-if(boundary)
-{
+  if (boundary)
+  {
     auto status =
       boundary->GetStatus();
 
-    if(status == Detection)
+    // [추가] Calo -> Light Guide (Acrylic) 진입 순간의 2D 좌표 및 CopyNo 기록
+    if ((status == FresnelRefraction || status == SameMaterial) && postPV)
     {
+        G4String preName  = prePV ? prePV->GetName() : "";
+        G4String postName = postPV->GetName();
+
+        if ((postName.find("AcrylicLG") != std::string::npos || postName.find("BHAcrylic") != std::string::npos) &&
+             preName.find("Acrylic") == std::string::npos)
+        {
+            auto postStepPoint = step->GetPostStepPoint();
+            auto postTouchable = postStepPoint->GetTouchable();
+            G4ThreeVector localPos = postTouchable->GetHistory()->GetTopTransform().TransformPoint(postStepPoint->GetPosition());
+            G4int lgCopyNo = postTouchable->GetCopyNumber(1);
+
+            auto info = dynamic_cast<koBICPhotonInfo*>(track->GetUserInformation());
+            if (!info) {
+                info = new koBICPhotonInfo();
+                track->SetUserInformation(info);
+            }
+            if (!info->HasLGEnter()) {
+                info->SetLGEnter(lgCopyNo, (G4float)localPos.x(), (G4float)localPos.y());
+            }
+        }
+    }
+
+    if (status == Detection) {
         detCount++;
-
-        auto postLV =
-          postPV->GetLogicalVolume();
-
-        auto sd =
-          postLV->GetSensitiveDetector();
+        auto postLV = postPV->GetLogicalVolume();
+        auto sd = postLV->GetSensitiveDetector();
 /*
         G4cout
         << "DETECTION #"
@@ -175,14 +196,11 @@ if(boundary)
         << " SD=" << sd
         << G4endl;
 */
-        if(sd)
-        {
-            sd->Hit(
-              const_cast<G4Step*>(step)
-            );
+        if(sd){
+            sd->Hit(const_cast<G4Step*>(step));
         }
     }
-}
+  }
 }
   if (step->GetTrack()->GetDefinition() == G4OpticalPhoton::OpticalPhotonDefinition()) return;
 

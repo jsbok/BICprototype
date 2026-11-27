@@ -95,12 +95,23 @@ void koBICEventAction::fillHits(koBICSiPMHit* hit) {
   koBICInterface::koBICSiPMData sipmData;
   sipmData.count = hit->GetPhotonCount();
   sipmData.SiPMnum = hit->GetSiPMnum();
-  sipmData.x = hit->GetSiPMXY().first;
-  sipmData.y = hit->GetSiPMXY().second;
+  sipmData.lgCopyNo = hit->GetLGCopyNo();
+//  sipmData.x = hit->GetSiPMXY().first;
+//  sipmData.y = hit->GetSiPMXY().second;
   sipmData.isleft = hit->GetisLeft();
-  sipmData.pos = std::make_tuple(hit->GetSiPMpos().x(),hit->GetSiPMpos().y(),hit->GetSiPMpos().z());
+//  sipmData.pos = std::make_tuple(hit->GetSiPMpos().x(),hit->GetSiPMpos().y(),hit->GetSiPMpos().z());
   sipmData.timeStruct = hit->GetTimeStruct();
-  sipmData.wavlenSpectrum = hit->GetWavlenSpectrum();
+//  sipmData.wavlenSpectrum = hit->GetWavlenSpectrum();
+
+  sipmData.lgEnterX   = hit->GetLGEnterX();
+  sipmData.lgEnterZ   = hit->GetLGEnterZ();
+  sipmData.sipmEnterX = hit->GetSiPMEnterX();
+  sipmData.sipmEnterZ = hit->GetSiPMEnterZ();
+
+  G4cout << "[DEBUG] copyNo=" << hit->GetLGCopyNo()
+         << " | count=" << hit->GetPhotonCount()
+         << " | lgX.size=" << hit->GetLGEnterX().size()
+         << " | sipmX.size=" << hit->GetSiPMEnterX().size() << G4endl;
 
   auto towerIter = fTowerMap.find(hit->GetModuleNum());
 

@@ -5,13 +5,12 @@ G4ThreadLocal G4Allocator<koBICSiPMHit>* koBICSiPMHitAllocator = 0;
 koBICSiPMHit::koBICSiPMHit(G4int wavBin, G4int timeBin)
 : G4VHit(),
   fSiPMnum(0),
+  fLGCopyNo(-1),
   fPhotons(0),
-  fSiPMpos(G4ThreeVector(0.,0.,0.)),
   fMuduleNum(999),
   fTowerXY(std::make_pair(-1,-1)),
   fInnerR(0.),
   fTowerH(0.),
-  fSiPMXY(std::make_pair(-1,-1)),
   fWavBin(wavBin),
   fTimeBin(timeBin)
 {}
@@ -21,35 +20,40 @@ koBICSiPMHit::~koBICSiPMHit() {}
 koBICSiPMHit::koBICSiPMHit(const koBICSiPMHit &right)
 : G4VHit() {
   fSiPMnum = right.fSiPMnum;
+  fLGCopyNo = right.fLGCopyNo;
   fPhotons = right.fPhotons;
-  fSiPMpos = right.fSiPMpos;
   fMuduleNum = right.fMuduleNum;
   fisLeft = right.fisLeft;
   fTowerXY = right.fTowerXY;
   fInnerR = right.fInnerR;
   fTowerH = right.fTowerH;
-  fSiPMXY = right.fSiPMXY;
   fWavlenSpectrum = right.fWavlenSpectrum;
   fTimeStruct = right.fTimeStruct;
+  fLGEnterX = right.fLGEnterX;
+  fLGEnterZ = right.fLGEnterZ;
+  fSiPMEnterX = right.fSiPMEnterX;
+  fSiPMEnterZ = right.fSiPMEnterZ;
 }
 
 const koBICSiPMHit& koBICSiPMHit::operator=(const koBICSiPMHit &right) {
   fSiPMnum = right.fSiPMnum;
+  fLGCopyNo = right.fLGCopyNo;
   fPhotons = right.fPhotons;
-  fSiPMpos = right.fSiPMpos;
   fMuduleNum = right.fMuduleNum;
   fisLeft = right.fisLeft;
   fTowerXY = right.fTowerXY;
   fInnerR = right.fInnerR;
   fTowerH = right.fTowerH;
-  fSiPMXY = right.fSiPMXY;
   fWavlenSpectrum = right.fWavlenSpectrum;
   fTimeStruct = right.fTimeStruct;
+  fLGEnterX = right.fLGEnterX;
+  fLGEnterZ = right.fLGEnterZ;
+  fSiPMEnterX = right.fSiPMEnterX;
+  fSiPMEnterZ = right.fSiPMEnterZ;
   return *this;
 }
-
 G4bool koBICSiPMHit::operator==(const koBICSiPMHit &right) const {
-  return (fSiPMnum==right.fSiPMnum && fMuduleNum==right.fMuduleNum && fSiPMXY==right.fSiPMXY);
+  return (fSiPMnum==right.fSiPMnum && fMuduleNum==right.fMuduleNum && fSiPMXZ==right.fSiPMXZ);
 }
 
 void koBICSiPMHit::Draw() {}

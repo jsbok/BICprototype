@@ -154,26 +154,56 @@ static G4int detCount = 0;
 
 if(boundary)
 {
-    auto status =
-      boundary->GetStatus();
+    auto status = boundary->GetStatus();
+    auto preStep  = step->GetPreStepPoint();
+    auto postStep = step->GetPostStepPoint();
+    
+    // -----------------------------------------------------------------
+    // 1. Module -> Light Guide (Acrylic) 2D Coordinate
+    // -----------------------------------------------------------------
 
+    if (status == FresnelRefraction && postPV) 
+    {
+        G4String preName  = prePV ? prePV->GetName() : "";
+        G4String postName = postPV->GetName();
+
+        if ((postName.find("AcrylicLG") != std::string::npos || postName.find("BHAcrylic") != std::string::npos) &&
+             preName.find("Acrylic") == std::string::npos)
+        {
+            G4ThreeVector globalPos = postStep->GetPosition();
+            const G4VTouchable* postTouchable = postStep->GetTouchable();
+
+            G4ThreeVector localPos = postTouchable->GetHistory()->GetTopTransform().TransformPoint(globalPos);
+            G4double x2D = localPos.x();
+            G4double y2D = localPos.y();
+
+            G4int lgCopyNo = postTouchable->GetCopyNumber(1);
+
+            // TODO: fEventAction 등을 통해 Ntuple에 (lgCopyNo, x2D, y2D) 저장
+        }
+    }
+
+    // -----------------------------------------------------------------
+    // 2. Light Guide (Epoxy/Cookie) -> SiPM (Detection) 2D Coordinate 
+    // -----------------------------------------------------------------
+    
     if(status == Detection)
     {
         detCount++;
 
-        auto postLV =
-          postPV->GetLogicalVolume();
+        G4ThreeVector globalPos = postStep->GetPosition();
+        const G4VTouchable* postTouchable = postStep->GetTouchable();
+        G4ThreeVector localPos = postTouchable->GetHistory()->GetTopTransform().TransformPoint(globalPos);
+        
+        G4double x2D = localPos.x();
+        G4double y2D = localPos.y();
 
-        auto sd =
-          postLV->GetSensitiveDetector();
+        G4int lgCopyNo = preStep->GetTouchable()->GetCopyNumber(1);
+
+        auto postLV = postPV->GetLogicalVolume();
+        auto sd = postLV->GetSensitiveDetector();
 /*
-        G4cout
-        << "DETECTION #"
-        << detCount
-        << " at "
-        << postPV->GetName()
-        << " SD=" << sd
-        << G4endl;
+        G4cout        << "DETECTION #"        << detCount        << " at "        << postPV->GetName()        << " SD=" << sd        << G4endl;
 */
         if(sd)
         {
@@ -196,31 +226,6 @@ if(boundary)
   G4TouchableHandle theTouchable = presteppoint->GetTouchableHandle();
   G4String matName = preVol->GetMaterial()->GetName();
   G4VPhysicalVolume* motherTower = GetMotherTower(theTouchable);
-
-/*
-//  if (poststeppoint->GetStepStatus() == fWorldBoundary) {
-    if ( matName=="Polystyrene" ) {
-    fLeak.E = track->GetTotalEnergy();
-    fLeak.px = track->GetMomentum().x();
-    fLeak.py = track->GetMomentum().y();
-    fLeak.pz = track->GetMomentum().z();
-    fLeak.vx = presteppoint->GetPosition().x();
-    fLeak.vy = presteppoint->GetPosition().y();
-    fLeak.vz = presteppoint->GetPosition().z();
-    fLeak.vt = presteppoint->GetGlobalTime();
-    fLeak.pdgId = track->GetDefinition()->GetPDGEncoding();
-    fLeak.EdepCore = step->GetTotalEnergyDeposit();
-    fLeak.ModuleNum = GetModuleNum(motherTower->GetName());
-
-    fEventAction->fillLeaks(fLeak);
-  }
-*/
-if (step->GetTrack()->GetDefinition() ==
-    G4OpticalPhoton::Definition())
-
-//  G4String matName = preVol->GetMaterial()->GetName();
-
-//  if ( matName=="G4_Galactic" || matName=="Air" ) return;
 
 if (step->GetTrack()->GetDefinition() ==
     G4OpticalPhoton::Definition())
@@ -253,13 +258,6 @@ G4int finalModuleNum = -1;
 
 G4int layers = 3;
 /*
-G4double rmin = 825.805 * mm;
-G4double rmax = 1036.455 * mm + 180.0 * mm + (38.73 * layers) * mm; 
-G4double totalLength = rmax - rmin;
-G4double pDz = totalLength / 2.0;
-G4double z_shifted = z + pDz; // 
-G4double boxStartZ = (totalLength - 180.0) * mm;// 
-
 if (volName.contains("Module") || volName.contains("Box") || volName.contains("Pb")) {
   */  
 G4double rmin = 825.805 * mm;

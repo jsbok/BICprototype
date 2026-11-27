@@ -33,7 +33,7 @@ G4ThreadLocal koBICMagneticField *koBICDetectorConstruction::fMagneticField = 0;
 G4ThreadLocal G4FieldManager *koBICDetectorConstruction::fFieldMgr = 0;
 
 int koBICDetectorConstruction::fNofRow = 3;
-int koBICDetectorConstruction::fNofCol = 6;
+int koBICDetectorConstruction::fNofCol = 1;
 int koBICDetectorConstruction::fNofModules = fNofRow * fNofCol;
 
 koBICDetectorConstruction::koBICDetectorConstruction()
@@ -369,7 +369,7 @@ void koBICDetectorConstruction::ModuleBuild(
     G4double zCenter = pDz - (30.0 * 6.0 * mm) - 38.73 * mm + (30.0 * quotient * mm) + 15.0 * mm;
 
     new G4PVPlacement(zRot, G4ThreeVector(xPos, yPos, zCenter), ModuleLogical_[i], moduleName,
-        Envelope, false, 100+i, checkOverlaps);
+        Envelope, false, 25+i, checkOverlaps);
 
     // Fiber arrangement
     FiberImplement(i, ModuleLogical_, fiberUnitIntersection_,
@@ -445,6 +445,7 @@ void koBICDetectorConstruction::ModuleBuild(
 
     rotMotherL->rotateX(-90.0*deg);
     rotMotherR->rotateX(90.0*deg);
+    rotMotherR->rotateZ(180.0*deg);
 
     for (int i = 0; i < fNofModules; i++) {
       int quotient = i / 3;
@@ -511,7 +512,7 @@ void koBICDetectorConstruction::ModuleBuild(
       G4double stepX = 2.0*origDx/5.0;
 
       for (int xIdx = 0; xIdx < 5; xIdx++) {
-        G4double xPos = -origDx + (xIdx + 0.5)*stepX;
+        G4double xPos = origDx - (xIdx + 0.5)*stepX;
         G4String suffix = "_" + shapeName + "_" + std::to_string(xIdx);
 
         auto logicBHMotherL = new G4LogicalVolume(selectedBHMother, FindMaterial("G4_AIR"), "logicBHMotherL" + suffix);
@@ -594,7 +595,7 @@ void koBICDetectorConstruction::ModuleBuild(
         new G4PVPlacement(0, G4ThreeVector(), SiPMcathLogical_[2 * s + 1], nameCathR + "_phys", SiPMcellLogical_[2 * s + 1], false, 2 * s + 1, checkOverlaps);
 
         // 3. Glass Cell Position (X : origDx, Z : realZ)
-        G4double xPos = -origDx + (xIdx + 0.5) * stepX;
+        G4double xPos = origDx - (xIdx + 0.5) * stepX;
 
         // Light Guide(50mm) + Cookie(3mm) + Resin(0.15mm)
 	G4double optOffset = 50.0 * mm + 3.0 * mm + 0.15 * mm; // 53.15 mm

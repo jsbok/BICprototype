@@ -1,6 +1,6 @@
 *.o
 .DS_store
 install
-build
+build*
 data
 rootfiles

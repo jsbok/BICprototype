@@ -17,9 +17,9 @@
 #include <string>
 
 int main(int argc, char* argv[]) {
-  TString filename1 = "/u/user/changhui/koBIC2026/TBCERN2026b/rootfiles/2SF+BK_e-_500_MeV_final/root/R2SF+BK_e-_500_MeV_final_3M";
+  //TString filename1 = "/u/user/changhui/koBIC2026/TBCERN2026b/rootfiles/2SF+BK_e-_500_MeV_final/root/R2SF+BK_e-_500_MeV_final_3M";
   TString filename2 = "/u/user/changhui/koBIC2025/BICprototype2025/rootfiles/4by8_e-_7_GeV_2025/root/R4by8_epi_7_GeV_2025_20M";
-//  TString filename1 = "/home/changhui/work/BICprototype2026/BICprototype2026/build/koBIC/_0";
+  TString filename1 = "/home/changhui/work/BICprototype2026/BICprototype2026/build/koBIC/_0";
 
   int file1=1; int file2=0; // File loop on/off
 
@@ -93,12 +93,10 @@ float Edep_Num[43] = {0};float Edep_Num2[43] = {0}; float Edep_Numm[43] = {0};
 
 if (file1==1) {
 
- TFile *file = new TFile("/u/user/changhui/koBIC2026/TBCERN2026b/build/analysis/2SF+BK_e-_500_MeV_tree.root", "RECREATE");
+ TFile *file = new TFile("/home/changhui/work/BICprototype2026/BICprototype2026/build/analysis/_0_tree.root", "RECREATE");
  TTree *tree = new TTree("Ttree", "Edep and Nhits ");
-// tree->SetBranchAddress("edep.Edep", &edep);
-// tree->SetBranchAddress("edep.Module", &moduleN);
 
-    Float_t edep1[43]={0};  // 24개의모듈 데이터를 저장
+    Float_t edep1[43]={0};
     Int_t moduleN_E[43]={0} ; Int_t moduleN_H[43]={0} ; Float_t Nhits_L[43]={0}; Float_t Nhits_R[43]={0}; Float_t Core_E[43]={0};
     tree->Branch("edep1", edep1, "edep1[43]/F");
     tree->Branch("moduleN_E",moduleN_E, "moduleN_E[43]/I");
@@ -107,15 +105,31 @@ if (file1==1) {
     tree->Branch("Nhits_L", Nhits_L, "Nhits_L[43]/F");
     tree->Branch("Nhits_R", Nhits_R, "Nhits_R[43]/F");
 
+    std::vector<int>   ph_lgCopyNo;
+    std::vector<float> ph_lgEnterX;
+    std::vector<float> ph_lgEnterY;
+    std::vector<float> ph_sipmEnterX;
+    std::vector<float> ph_sipmEnterY;
+
+    tree->Branch("ph_lgCopyNo",   &ph_lgCopyNo);
+    tree->Branch("ph_lgEnterX",   &ph_lgEnterX);
+    tree->Branch("ph_lgEnterY",   &ph_lgEnterY);
+    tree->Branch("ph_sipmEnterX", &ph_sipmEnterX);
+    tree->Branch("ph_sipmEnterY", &ph_sipmEnterY);
+
     float totHit = 0; float nHits[43]= {0};
   unsigned int entries = drInterface->entries();
   while (drInterface->numEvt() < entries) {
     if (drInterface->numEvt() % 1000 == 0) printf("1st analyzing %dth event ...\n", drInterface->numEvt());
 
+    ph_lgCopyNo.clear();
+    ph_lgEnterX.clear();
+    ph_lgEnterY.clear();
+    ph_sipmEnterX.clear();
+    ph_sipmEnterY.clear();
+
     koBICInterface::koBICEventData drEvt;
     drInterface->read(drEvt);
-//    float edep1[25]={0};  // 24개의모듈 데이터를 저장
-//    float Nhits_L[25]={0}; float Nhits_R[25]={0};  int moduleN_E[25]={0} ; int moduleN_H[25]={0};
 
     float EdepCore = 0.;float Edep = 0.; float totE = 0.; float ratE = 0;  float Edep_Num[43] = {0}; float EdepC_Num[43] = {0};
 
@@ -127,19 +141,14 @@ if (file1==1) {
       if (edep.ModuleNum == i){
         Edep_Num[i] += edep.Edep;
         Edep_Numm[i] += edep.Edep;
-        
-	} 
- //     else {Edep_Num[i] = 0;}
+      } 
     }
       Edep += edep.Edep;
-//      EdepCore += edep.EdepCore;
     }
 
     tEdep->Fill(Edep);
 float Eleak = 0;
     for (auto leak : drEvt.leaks) {
-
-
     for (int i=0; i<43; i++){
       if (leak.ModuleNum == i){
         EdepC_Num[i] += leak.EdepCore;
@@ -153,44 +162,48 @@ tP_leak->Fill(Eleak);
 for (int j=1; j<44; j++){
     Edep_M[j]->Fill(Edep_Num[j-1]);
     edep1[j-1] = Edep_Num[j-1]; 
-//    edepC[j-1] = EdepC_Num[j-1];    
     moduleN_E[j-1] = j ; 
-//std::cout<<"Edep_Numm : "<<Edep_Num[j-1]<< "edep : " << edep1[j-1] << "moduleN : "<< moduleN_E[j-1] <<  j <<std::endl;
 } 
-//tree->Fill();
+
     int nHitS = 0; int isLeft=0;
     for (auto tower = drEvt.towers.begin(); tower != drEvt.towers.end(); ++tower) {
-      int moduleNum = tower->ModuleNum;// nHits=0; 
+      int moduleNum = tower->ModuleNum;
       for (auto sipm = tower->SiPMs.begin(); sipm != tower->SiPMs.end(); ++sipm) {   
         isLeft = sipm->isleft;
-        int plateNum = sipm->y; int fiberNum = 24 - sipm->x; 
+        int plateNum = 0; int fiberNum = 24; 
         nHitS += sipm->count;
         nHits[moduleNum] += sipm->count;   
 
   for (int i=0;i<43;i++) {
-   if (moduleNum == i) {//moduleN_H=i;
-      if (isLeft==0) {Nhits_Numm_L[i] += sipm->count; // Nhits_L[i]+=sipm->count; 
+   if (moduleNum == i) {
+      if (isLeft==0) {Nhits_Numm_L[i] += sipm->count; 
 }
-      else {Nhits_Numm_R[i] += sipm->count;// Nhits_R[i] += sipm->count;
+      else {Nhits_Numm_R[i] += sipm->count;
 }
     }
     }
         t2DhitS->Fill(nFibers*(moduleNum%nColumns)+fiberNum, nLayers*(moduleNum/nColumns)+plateNum, sipm->count); 
+
+        size_t nPh = std::min(sipm->lgEnterX.size(), sipm->sipmEnterX.size());
+        for (size_t k = 0; k < nPh; ++k) {
+          ph_lgCopyNo.push_back(sipm->lgCopyNo);
+          ph_lgEnterX.push_back(sipm->lgEnterZ[k]);
+          ph_lgEnterY.push_back(sipm->lgEnterX[k]);
+          ph_sipmEnterX.push_back(sipm->sipmEnterZ[k]);
+          ph_sipmEnterY.push_back(sipm->sipmEnterX[k]);
+        }
      }//SiPM loop
     }//tower loop
 
 tHit_S->Fill(nHitS);  totHit += nHitS;
 
   for (int j=1; j<44; j++){
-//    nHitS += Nhits_Numm_L[j-1]  ;
-//    nHitS += Nhits_Numm_R[j-1] ;
     Nhits_M_L[j]->Fill(Nhits_Numm_L[j-1]/17.6);  
     Nhits_M_R[j]->Fill(Nhits_Numm_R[j-1]/17.6);
     Core_E[j-1]=EdepC_Num[j-1];
     Nhits_L[j-1]=Nhits_Numm_L[j-1];
     Nhits_R[j-1]=Nhits_Numm_R[j-1];
     moduleN_H[j-1]=j;
-//std::cout<<"Edep_Numm : "<<Edep_Num[j-1]<< "edep : " << edep1[j] << "moduleN : "<< moduleN_E[j] <<  j <<std::endl;
   } tree->Fill();
   } // event loop
     for (int z=0;z<43;z++) {  THits -> Fill(z,nHits[z]*100/totHit); }
@@ -201,12 +214,7 @@ tHit_S->Fill(nHitS);  totHit += nHitS;
     std::cout << "BinCon = " << a << std::endl;
     Edep_ratio -> SetBinError(30, tEdep->GetStdDev()*100/e1);
     std::cout << "BinErr = " << tEdep->GetStdDev()*100/e1  << std::endl;
-/*
-  for (int jjj=1; jjj<25; jjj++){
 
-std::cout<<"Edep_Numm : "<<Edep_Num[jjj-1]<< "edep : " << edep1[jjj] << "moduleN : "<< moduleN_E[jjj]  <<std::endl;
-}
-*/
 tree->Write();
 file->Close();
  }
@@ -242,7 +250,7 @@ for (int i2=0; i2<24; i2++){
     for (auto tower2 = drEvt.towers.begin(); tower2 != drEvt.towers.end(); ++tower2) {
       int moduleNum2 = tower2->ModuleNum; 
       for (auto sipm2 = tower2->SiPMs.begin(); sipm2 != tower2->SiPMs.end(); ++sipm2) {
-        int plateNum2 = sipm2->y; int fiberNum2 = 24 - sipm2->x;
+        int plateNum2 = 0; int fiberNum2 = 24;
 
         nHitS2 += sipm2->count;
 	nHits2[moduleNum2] += sipm2->count;

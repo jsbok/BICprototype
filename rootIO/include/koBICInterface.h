@@ -31,12 +31,19 @@ public:
 
     int count;
     int SiPMnum;
+    int lgCopyNo;
     int isleft;
-    int x;    // plate num
-    int y;    // fiber num on the plate
-    threeVector pos;
+//    int x;    // plate num
+//    int y;    // fiber num on the plate
+//    threeVector pos;
     koBICTimeStruct timeStruct;
     koBICWavlenSpectrum wavlenSpectrum;
+
+    std::vector<float> lgEnterX;    // Calo -> LG 진입 X
+    std::vector<float> lgEnterZ;    // Calo -> LG 진입 Z
+    std::vector<float> sipmEnterX;  // LG -> SiPM 진입 X
+    std::vector<float> sipmEnterZ;  // LG -> SiPM 진입 Z
+
     double photonAngles;
   };
 

@@ -6,6 +6,7 @@
 #include "G4SDManager.hh"
 #include "G4ParticleDefinition.hh"
 #include "G4ParticleTypes.hh"
+#include "koBICPhotonInfo.hh"
 
 using namespace std;
 
@@ -95,7 +96,7 @@ if ( (*fHitCollection)[i]->GetSiPMnum() == SiPMnum && (*fHitCollection)[i]->GetM
     hit->SetisLeft(fisLeft);
  //   hit->SetTowerXY(fTowerXY);
  //   hit->SetSiPMXY(findSiPMXY(SiPMnum,fTowerXY));
-    hit->SetSiPMpos(step->GetPostStepPoint()->GetTouchableHandle()->GetHistory()->GetTopTransform().Inverse().TransformPoint(G4ThreeVector(0.,0.,0.)));
+ //   hit->SetSiPMpos(step->GetPostStepPoint()->GetTouchableHandle()->GetHistory()->GetTopTransform().Inverse().TransformPoint(G4ThreeVector(0.,0.,0.)));
 
     fHitCollection->insert(hit);
   }
@@ -103,11 +104,22 @@ if ( (*fHitCollection)[i]->GetSiPMnum() == SiPMnum && (*fHitCollection)[i]->GetM
   hit->photonCount();
   ///G4cout<<"photoncount" <<hit->GetPhotonCount()<< G4endl;
 
-  koBICInterface::hitRange wavRange = findWavRange(energy);
-  hit->CountWavlenSpectrum(wavRange);
+ // koBICInterface::hitRange wavRange = findWavRange(energy);
+ // hit->CountWavlenSpectrum(wavRange);
 
   koBICInterface::hitRange timeRange = findTimeRange(hitTime);
   hit->CountTimeStruct(timeRange);
+
+  G4ThreeVector sipmLocalPos = touchable->GetHistory()->GetTopTransform().TransformPoint(postStep->GetPosition());
+  hit->AddSiPMEnterXZ((G4float)sipmLocalPos.z(), (G4float)sipmLocalPos.x());
+
+  auto info = dynamic_cast<koBICPhotonInfo*>(step->GetTrack()->GetUserInformation());
+  if (info && info->HasLGEnter()) {
+    hit->SetLGCopyNo(info->GetLGCopyNo());
+    hit->AddLGEnterXZ(info->GetLGEnterX(), info->GetLGEnterZ());
+  } else {
+    hit->AddLGEnterXZ(-999.f, -999.f);
+  }
 
   return true;
 }
